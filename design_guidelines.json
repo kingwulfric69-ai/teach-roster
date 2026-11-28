@@ -1,0 +1,257 @@
+{
+  "theme_decision": {
+    "default_mode": "light",
+    "rationale": "Clinical hospital teaching systems in NZ (Nelson Hospital Emergency Department) require high-contrast, clean, authoritative light backgrounds for rapid daytime handovers, roster checks on mobile, and print/PDF CME certificate generation. Warm off-white surfaces with deep navy/slate typography prevent clinical eye fatigue."
+  },
+  "typography": {
+    "font_family_heading": "'Manrope Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_body": "'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_mono": "'IBM Plex Mono', monospace",
+    "scale_px": {
+      "display": 48,
+      "h1": 36,
+      "h2": 28,
+      "h3": 22,
+      "h4": 18,
+      "body": 16,
+      "caption": 14
+    },
+    "mobile_scale_px": {
+      "h1": 28,
+      "h2": 22,
+      "h3": 18,
+      "body": 15,
+      "caption": 13
+    },
+    "rules": {
+      "headings": "font-bold tracking-tight text-slate-900",
+      "labels": "text-xs font-semibold uppercase tracking-wider text-slate-500",
+      "body": "leading-relaxed text-slate-700",
+      "mono": "font-mono text-sm tracking-tight"
+    }
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#0284C7",
+          "error": "#BE123C",
+          "success": "#047857",
+          "warning": "#B45309"
+        }
+      },
+      {
+        "name": "card",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "hover_bg": "#F1F5F9"
+        }
+      },
+      {
+        "name": "header_nav",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "badge_bg": "#0369A1",
+          "badge_text": "#F0F9FF",
+          "active_link": "#38BDF8"
+        }
+      },
+      {
+        "name": "certificate_paper",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#334155",
+        "roles": {
+          "crest_gold": "#B45309",
+          "border_navy": "#0F172A",
+          "signature_ink": "#1E293B"
+        }
+      },
+      {
+        "name": "paeds_badge",
+        "kind": "solid",
+        "bg": "#FDF2F8",
+        "on_bg": "#9D174D",
+        "on_bg_muted": "#BE185D"
+      },
+      {
+        "name": "group_rmo",
+        "kind": "solid",
+        "bg": "#EFF6FF",
+        "on_bg": "#1D4ED8",
+        "on_bg_muted": "#1E40AF"
+      },
+      {
+        "name": "group_smo",
+        "kind": "solid",
+        "bg": "#F0FDF4",
+        "on_bg": "#15803D",
+        "on_bg_muted": "#166534"
+      },
+      {
+        "name": "group_np",
+        "kind": "solid",
+        "bg": "#FAF5FF",
+        "on_bg": "#7E22CE",
+        "on_bg_muted": "#6B21A8"
+      },
+      {
+        "name": "group_mdt",
+        "kind": "solid",
+        "bg": "#FFFBEB",
+        "on_bg": "#B45309",
+        "on_bg_muted": "#92400E"
+      },
+      {
+        "name": "group_guest",
+        "kind": "solid",
+        "bg": "#F1F5F9",
+        "on_bg": "#334155",
+        "on_bg_muted": "#475569"
+      }
+    ],
+    "accent": "#0284C7",
+    "on_accent": "#FFFFFF",
+    "status": {
+      "attended": "#059669",
+      "missed": "#E11D48",
+      "upcoming": "#0284C7",
+      "pending_feedback": "#D97706"
+    }
+  },
+  "entry_surfaces": {
+    "/": "Branded split entry for Nelson ED Clinical Teaching Roster — top mobile-first status bar, next teaching countdown & roster overview with quick-action card",
+    "/login": "Branded clinical authentication with Nelson ED header, demo credential switcher for RMO/SMO/Admin roles, and role explanation panel",
+    "/roster": "Monthly Outlook-style calendar grid with responsive mobile list toggles and day drawer",
+    "/booking/:date": "Day-view session list + slide-over/inline session creation with searchable ACEM curriculum tree & paeds flag",
+    "/reports": "Analytical clinical audit dashboard with recharts curriculum breakdown, paeds share, professional group attendance metrics, and suggested teaching gaps",
+    "/certificate": "Official Nelson ED Continuing Medical Education (CME) annual certificate preview and download modal",
+    "/admin/users": "Admin clinician directory with professional group tagger (RMO, SMO, NP, MDT, Guest) and room management"
+  },
+  "acem_curriculum_structure": {
+    "domains": [
+      {
+        "id": "medical_expertise",
+        "name": "Medical Expertise",
+        "has_subdomains": true,
+        "subdomains": [
+          "Cardiovascular",
+          "Respiratory",
+          "Gastrointestinal & Hepatobiliary",
+          "Neurology & Neurosurgery",
+          "Trauma & Resuscitation",
+          "Toxicology & Toxidromes",
+          "Environmental & Hyperbaric",
+          "Endocrine & Metabolic",
+          "Renal & Genitourinary",
+          "Musculoskeletal & Orthopaedics",
+          "Obstetrics & Gynaecology",
+          "Paediatric Emergencies",
+          "Psychiatry & Behavioural Emergencies",
+          "Infectious Diseases & Sepsis",
+          "Haematology & Oncology",
+          "Ophthalmology",
+          "ENT, Head & Neck",
+          "Dermatology & Soft Tissue",
+          "Immunology & Allergy",
+          "Anaesthesia & Airway Management"
+        ]
+      },
+      {
+        "id": "scholarship_teaching",
+        "name": "Scholarship and Teaching",
+        "has_subdomains": false
+      },
+      {
+        "id": "health_advocacy",
+        "name": "Health Advocacy & Cultural Safety (Māori Health)",
+        "has_subdomains": false
+      },
+      {
+        "id": "communication",
+        "name": "Communication & Interprofessional Care",
+        "has_subdomains": false
+      },
+      {
+        "id": "collaboration",
+        "name": "Collaboration & Team Leadership",
+        "has_subdomains": false
+      },
+      {
+        "id": "management_leadership",
+        "name": "Management, Leadership & ED Flow",
+        "has_subdomains": false
+      },
+      {
+        "id": "professionalism",
+        "name": "Professionalism & Clinical Ethics",
+        "has_subdomains": false
+      }
+    ]
+  },
+  "layouts": {
+    "mobile_first_rules": "On viewport < 768px, calendar displays as an agenda/week-strip with swipeable days; quick attendance action bar stays sticky at bottom; dialogs render as full-height sheets with swipe-down gestures.",
+    "desktop_grid": "Base 12-column grid with sticky clinical sidebar (or top tab nav) and multi-column roster cards with distinct hour markers.",
+    "outlook_calendar_view": "7-column Monday-to-Sunday week breakdown (NZ calendar standard starting Monday). Each date box shows badges for count of sessions, paeds indicator icons, and room names."
+  },
+  "motion": {
+    "modal_transition": "framer-motion opacity and scale spring { stiffness: 300, damping: 25 }",
+    "toast": "Sonner bottom-right on desktop, bottom-center on mobile with richColors",
+    "tab_switch": "framer-motion layoutId for active tab indicator"
+  },
+  "accessibility": {
+    "standards": "WCAG AA (minimum 4.5:1 text contrast)",
+    "mobile_touch_targets": "Minimum 44px x 44px for buttons, date cells, and room badges",
+    "aria_labels": "All modal close buttons, attendance rating stars (1-5), and calendar navigation arrows include descriptive aria-labels",
+    "data_testid_convention": "kebab-case descriptive tokens for all interactive items: e.g. 'home-next-session-card', 'attendance-self-mark-button', 'feedback-rating-star-5', 'feedback-submit-btn', 'cme-download-pdf-btn', 'acem-domain-select'"
+  },
+  "image_urls": [
+    {
+      "category": "branding_context",
+      "url": "https://images.unsplash.com/photo-1745420052490-285dbfa1cf4d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHw0fHxob3NwaXRhbCUyMGRvY3RvcnMlMjBtZWV0aW5nfGVufDB8fHx8MTc5NTgzMjI4MHww&ixlib=rb-4.1.0&q=85",
+      "description": "Nelson ED Senior & Resident Doctors reviewing clinical teaching cases"
+    },
+    {
+      "category": "clinical_teaching",
+      "url": "https://images.unsplash.com/photo-1666214280465-a40313304801?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxob3NwaXRhbCUyMGRvY3RvcnMlMjBtZWV0aW5nfGVufDB8fHx8MTc5NTgzMjI4MHww&ixlib=rb-4.1.0&q=85",
+      "description": "Emergency Department clinical presentation discussion"
+    }
+  ],
+  "component_structure": {
+    "header": "/app/frontend/src/components/layout/Navbar.tsx",
+    "home_dashboard": "/app/frontend/src/pages/Home.tsx",
+    "roster_calendar": "/app/frontend/src/pages/Roster.tsx",
+    "day_booking": "/app/frontend/src/pages/DayBooking.tsx",
+    "attendance_dialog": "/app/frontend/src/components/attendance/AttendanceFeedbackModal.tsx",
+    "reports_dashboard": "/app/frontend/src/pages/Reports.tsx",
+    "cme_certificate": "/app/frontend/src/components/certificate/CmeCertificate.tsx",
+    "user_management": "/app/frontend/src/pages/AdminUsers.tsx",
+    "rooms_management": "/app/frontend/src/components/admin/RoomsManager.tsx"
+  },
+  "instructions_to_main_agent": [
+    "Follow the NZ emergency department context: Brand name is 'Nelson ED', currency if needed is NZD, week starts on Monday, 24-hour time format (e.g. 08:30 - 12:30).",
+    "Seed realistic clinicians with realistic NZ names across all 5 professional groups: RMO (Resident Medical Officer), SMO (Senior Medical Officer / FACEM), NP (Nurse Practitioner), MDT (Multidisciplinary Team / Clinical Pharmacist / Physio), and Guest.",
+    "Implement the full 2022 ACEM curriculum tree including the 20 Medical Expertise body systems and the 6 other ACEM CanMEDS domains.",
+    "Enforce attendance feedback rules: attendance self-mark only unlocks after the session end time has passed; clicking 'Mark Attended' opens the mandatory 1-5 feedback rating modal (with optional comments) before saving attendance status.",
+    "Include high-fidelity CME Certificate generation that computes hours attended and presented in the calendar year, with Nelson ED crest styling and instant PDF/Print download.",
+    "Add recharts for Reports: Curriculum coverage breakdown pie chart with percent legend, Paediatric component percentage chart, and Attendance percentage by professional group bar chart, plus an automated algorithm highlighting curriculum gaps.",
+    "Always provide data-testid attributes on buttons, modals, dropdowns, inputs, and chart cards for reliable Playwright testing."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": {
+    "styling": "Clean medical clinical aesthetic with Deep Navy headers (#0F172A), crisp white cards, Slate-500 muted text, and vibrant Sky/Ocean accent (#0284C7).",
+    "touch_ready": "Mobile viewports must have expansive touch targets (min 44px), sticky bottom quick bars for RMOs on shift, and smooth scrolling sheets."
+  }
+}
