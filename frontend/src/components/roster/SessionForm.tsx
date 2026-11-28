@@ -75,25 +75,38 @@ interface Props {
   open: boolean;
   date: string;
   session: Session | null;
+  prefill?: { domains: string[]; me_subdomains: string[] } | null;
   onOpenChange: (o: boolean) => void;
 }
 
-export function SessionFormSheet({ open, date, session, onOpenChange }: Props) {
+export function SessionFormSheet({ open, date, session, prefill, onOpenChange }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-xl" data-testid="session-form-sheet">
-        {open && <SessionForm key={session?.id ?? "new"} date={date} session={session} onDone={() => onOpenChange(false)} />}
+        {open && (
+          <SessionForm key={session?.id ?? "new"} date={date} session={session} prefill={prefill ?? null} onDone={() => onOpenChange(false)} />
+        )}
       </SheetContent>
     </Sheet>
   );
 }
 
-function SessionForm({ date, session, onDone }: { date: string; session: Session | null; onDone: () => void }) {
+function SessionForm({
+  date,
+  session,
+  prefill,
+  onDone,
+}: {
+  date: string;
+  session: Session | null;
+  prefill: { domains: string[]; me_subdomains: string[] } | null;
+  onDone: () => void;
+}) {
   const qc = useQueryClient();
   const users = useUsers();
   const rooms = useRooms();
   const curriculum = useCurriculum();
-  const [f, setF] = useState<FormState>(() => fromSession(session));
+  const [f, setF] = useState<FormState>(() => ({ ...fromSession(session), ...(session ? {} : prefill ?? {}) }));
   const [tried, setTried] = useState(false);
   const [newRoom, setNewRoom] = useState("");
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((p) => ({ ...p, [k]: v }));

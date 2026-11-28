@@ -20,6 +20,17 @@ class Member(BaseModel):
     group: Group
     role: str
     linked: bool
+    reminders: bool
+
+
+class PreferencesIn(BaseModel):
+    reminders: bool
+
+
+class ReminderTestOut(BaseModel):
+    sent_to: str
+    date: str
+    sessions: int
 
 
 class UserCreate(BaseModel):

@@ -9,6 +9,17 @@ export interface Member {
   group: Group;
   role: string;
   linked: boolean;
+  reminders: boolean;
+}
+
+export interface PreferencesIn {
+  reminders: boolean;
+}
+
+export interface ReminderTestOut {
+  sent_to: string;
+  date: string;
+  sessions: number;
 }
 
 export interface UserCreate {

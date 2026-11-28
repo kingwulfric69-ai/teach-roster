@@ -29,10 +29,11 @@ def duration_hours(s: dict) -> float:
     return round(max(0, (eh * 60 + em) - (sh * 60 + sm)) / 60, 2)
 
 
-async def build_sessions(docs: list[dict], member_id: str) -> list[dict]:
+async def build_sessions(docs: list[dict], member: dict) -> list[dict]:
     """Decorate raw session docs with attendance stats and the caller's own status."""
     if not docs:
         return []
+    member_id = member["id"]
     ids = [d["id"] for d in docs]
     stats = {
         r["_id"]: r

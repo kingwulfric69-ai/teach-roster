@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { formatDistanceStrict, parseISO } from "date-fns";
-import { ArrowRight, CalendarPlus, CalendarDays, ClipboardCheck, MapPin, Mic2 } from "lucide-react";
+import { ArrowRight, BellRing, CalendarPlus, CalendarDays, ClipboardCheck, MapPin, Mic2 } from "lucide-react";
 import { motion } from "motion/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { apiPatch, errorMessage } from "@/lib/api";
 import { useHome } from "@/lib/queries";
-import type { Session } from "@/lib/types";
+import type { Member, PreferencesIn, Session } from "@/lib/types";
 import { firstName, fmt } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { GroupBadge, PaedsBadge, SectionLabel } from "@/components/common/GroupBadge";
@@ -152,6 +155,7 @@ export default function HomePage() {
             <QuickLink to="/reports" title="Reports" body="Attendance & curriculum coverage" testId="home-quick-reports-link" />
             <QuickLink to="/certificate" title="CME certificate" body="Download your annual summary" testId="home-quick-cme-link" />
           </section>
+          {d && <ReminderToggle on={d.me.reminders} />}
           <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-slate-500">
             <Mic2 className="mt-0.5 size-3.5 shrink-0" /> Presenters are counted as attending their own sessions automatically.
           </p>
@@ -160,6 +164,40 @@ export default function HomePage() {
 
       <AttendanceDialog session={attend} onClose={() => setAttend(null)} />
     </div>
+  );
+}
+
+function ReminderToggle({ on }: { on: boolean }) {
+  const qc = useQueryClient();
+  const m = useMutation({
+    mutationFn: (body: PreferencesIn) => apiPatch<Member>("/me/preferences", body),
+    onSuccess: (me) => {
+      qc.invalidateQueries({ queryKey: ["home"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
+      toast.success(me.reminders ? "Email reminders on" : "Email reminders off");
+    },
+    onError: (e) => toast.error(errorMessage(e, "Could not update preference")),
+  });
+  return (
+    <section className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid="home-reminder-card">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700"><BellRing className="size-5" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-slate-900">Email reminders</p>
+        <p className="text-xs text-slate-500">The teaching roster, one week ahead at 08:00</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Email reminders"
+        disabled={m.isPending}
+        onClick={() => m.mutate({ reminders: !on })}
+        data-testid="home-reminder-toggle"
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? "bg-[#0284C7]" : "bg-slate-300"}`}
+      >
+        <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-6" : "translate-x-1"}`} />
+      </button>
+    </section>
   );
 }
 

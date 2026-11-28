@@ -98,4 +98,5 @@ def to_member(doc: dict) -> dict:
         "group": doc["group"],
         "role": effective_role(doc.get("role")),
         "linked": bool(doc.get("user_id")),
+        "reminders": doc.get("reminders", True) is not False,
     }

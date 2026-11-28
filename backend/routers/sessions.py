@@ -50,7 +50,7 @@ async def list_sessions(
     member: dict = Depends(current_member),
 ):
     docs = await db.sessions.find({"date": {"$gte": start, "$lte": end}}, {"_id": 0}).sort(SORT).to_list(2000)
-    return await build_sessions(docs, member["id"])
+    return await build_sessions(docs, member)
 
 
 @router.get("/sessions/{id}", response_model=SessionOut)
@@ -58,7 +58,7 @@ async def get_session(id: str, member: dict = Depends(current_member)):
     doc = await db.sessions.find_one({"id": id}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Not found")
-    return (await build_sessions([doc], member["id"]))[0]
+    return (await build_sessions([doc], member))[0]
 
 
 @router.post("/sessions", response_model=SessionOut, status_code=201)
@@ -66,7 +66,7 @@ async def create_session(body: SessionIn, member: dict = Depends(current_member)
     doc = await _validated(body)
     doc.update({"id": str(uuid.uuid4()), "created_by": member["id"], "created_at": datetime.now(timezone.utc)})
     await db.sessions.insert_one(dict(doc))
-    return (await build_sessions([doc], member["id"]))[0]
+    return (await build_sessions([doc], member))[0]
 
 
 @router.put("/sessions/{id}", response_model=SessionOut)
@@ -76,7 +76,7 @@ async def update_session(id: str, body: SessionIn, member: dict = Depends(curren
     update = await _validated(body)
     await db.sessions.update_one({"id": id}, {"$set": update})
     doc = await db.sessions.find_one({"id": id}, {"_id": 0})
-    return (await build_sessions([doc], member["id"]))[0]
+    return (await build_sessions([doc], member))[0]
 
 
 @router.delete("/sessions/{id}", status_code=204)
@@ -124,13 +124,13 @@ async def home(member: dict = Depends(current_member)):
     since = (now - timedelta(days=30)).strftime("%Y-%m-%d")
     recent = await db.sessions.find({"date": {"$gte": since, "$lte": today}}, {"_id": 0}).sort(SORT).to_list(500)
     recent = [s for s in recent if is_past(s, now)]
-    recent_out = await build_sessions(recent, member["id"])
+    recent_out = await build_sessions(recent, member)
     pending = [s for s in recent_out if not s["my_attended"] and not s["i_present"]]
     return {
         "today": today,
         "me": to_member(member),
-        "next_session": (await build_sessions([mine], member["id"]))[0] if mine else None,
+        "next_session": (await build_sessions([mine], member))[0] if mine else None,
         "next_day": next_day,
-        "next_day_sessions": await build_sessions(day_docs, member["id"]),
+        "next_day_sessions": await build_sessions(day_docs, member),
         "pending_attendance": list(reversed(pending)),
     }

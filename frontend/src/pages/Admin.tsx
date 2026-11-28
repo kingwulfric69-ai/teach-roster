@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building2, Search, Trash2, UserPlus } from "lucide-react";
+import { BellRing, Building2, Search, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiPatch, apiPost, errorMessage } from "@/lib/api";
 import { useMe, useRooms, useUsers } from "@/lib/queries";
-import { GROUPS, type Group, type Member, type Room, type UserCreate, type UserUpdate } from "@/lib/types";
+import { fmt } from "@/lib/format";
+import { GROUPS, type Group, type Member, type ReminderTestOut, type Room, type UserCreate, type UserUpdate } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,9 +31,11 @@ export default function AdminPage() {
         <TabsList>
           <TabsTrigger value="users" data-testid="admin-users-tab">Users</TabsTrigger>
           <TabsTrigger value="rooms" data-testid="admin-rooms-tab">Rooms</TabsTrigger>
+          <TabsTrigger value="reminders" data-testid="admin-reminders-tab">Reminders</TabsTrigger>
         </TabsList>
         <TabsContent value="users" className="mt-4"><UsersPanel meId={me.data?.id} /></TabsContent>
         <TabsContent value="rooms" className="mt-4"><RoomsPanel /></TabsContent>
+        <TabsContent value="reminders" className="mt-4"><RemindersPanel /></TabsContent>
       </Tabs>
     </div>
   );
@@ -211,6 +214,37 @@ function AddUserDialog({ open, roles, onClose }: { open: boolean; roles: string[
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function RemindersPanel() {
+  const test = useMutation({
+    mutationFn: () => apiPost<ReminderTestOut>("/reminders/test"),
+    onSuccess: (r) => toast.success(`Preview for ${fmt(r.date, "EEE d MMM")} (${r.sessions} sessions) sent to ${r.sent_to}`),
+    onError: (e) => toast.error(errorMessage(e, "Could not send preview")),
+  });
+  return (
+    <section className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-5" data-testid="admin-reminders-panel">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700"><BellRing className="size-5" /></span>
+        <div>
+          <h2 className="font-heading text-lg font-bold text-slate-900">Weekly-ahead email reminders</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">
+            Every day at <span className="font-mono font-semibold">08:00</span> NZ time, everyone who has signed up is emailed the
+            teaching roster for the day one week ahead. Presenters see their own session highlighted. Users can turn reminders
+            off on their home page. Nothing is sent on days with no teaching booked a week out.
+          </p>
+        </div>
+      </div>
+      <Button
+        className="mt-5 bg-[#0284C7] hover:bg-[#0369A1]"
+        disabled={test.isPending}
+        onClick={() => test.mutate()}
+        data-testid="admin-send-test-reminder-button"
+      >
+        {test.isPending ? "Sending…" : "Email me a preview of the next teaching day"}
+      </Button>
+    </section>
   );
 }
 

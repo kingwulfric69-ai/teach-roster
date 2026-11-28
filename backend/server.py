@@ -20,7 +20,7 @@ except ModuleNotFoundError:  # launched from inside backend/ as `server`
     from clerk_auth import clerk_router
 
 from lib.auth import RETIRED_ROLES  # noqa: E402
-from routers import reports, rooms, sessions, users  # noqa: E402
+from routers import feedback, reminders, reports, rooms, sessions, users  # noqa: E402
 
 
 @asynccontextmanager
@@ -49,6 +49,8 @@ api_router.include_router(users.router)
 api_router.include_router(rooms.router)
 api_router.include_router(sessions.router)
 api_router.include_router(reports.router)
+api_router.include_router(feedback.router)
+api_router.include_router(reminders.router)
 
 app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
 # Include the router in the main app

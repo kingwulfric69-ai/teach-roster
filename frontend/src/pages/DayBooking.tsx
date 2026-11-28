@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { addDays, format, isValid, parseISO } from "date-fns";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
@@ -19,10 +19,27 @@ export default function DayBookingPage() {
   const { date = "" } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [params, setParams] = useSearchParams();
   const parsed = parseISO(date);
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && isValid(parsed);
   const sessions = useSessions(date, date);
-  const [formOpen, setFormOpen] = useState(false);
+  // Gap booking from Reports: /roster/:date?area=...&kind=domain|subdomain opens a prefilled form.
+  const [prefill] = useState(() => {
+    const area = params.get("area");
+    if (!area) return null;
+    return params.get("kind") === "subdomain"
+      ? { domains: ["Medical Expertise"], me_subdomains: [area] }
+      : { domains: [area], me_subdomains: [] };
+  });
+  const [formOpen, setFormOpenState] = useState(!!prefill);
+  const [usePrefill, setUsePrefill] = useState(!!prefill);
+  const setFormOpen = (o: boolean) => {
+    setFormOpenState(o);
+    if (!o && usePrefill) {
+      setUsePrefill(false);
+      setParams({}, { replace: true });
+    }
+  };
   const [editing, setEditing] = useState<Session | null>(null);
   const [deleting, setDeleting] = useState<Session | null>(null);
   const [attend, setAttend] = useState<Session | null>(null);
@@ -114,7 +131,7 @@ export default function DayBookingPage() {
         </aside>
       </div>
 
-      <SessionFormSheet open={formOpen} date={date} session={editing} onOpenChange={setFormOpen} />
+      <SessionFormSheet open={formOpen} date={date} session={editing} prefill={usePrefill ? prefill : null} onOpenChange={setFormOpen} />
       <AttendanceDialog session={attend} onClose={() => setAttend(null)} />
 
       <Dialog open={!!deleting} onOpenChange={(o: boolean) => !o && setDeleting(null)}>

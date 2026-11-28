@@ -5,7 +5,7 @@ from io import BytesIO
 
 from reportlab.graphics.charts.legends import Legend
 from reportlab.graphics.charts.piecharts import Pie
-from reportlab.graphics.shapes import Drawing, String
+from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
@@ -133,6 +133,70 @@ def report_pdf(r: dict) -> bytes:
         s.append(Paragraph("All areas have been covered recently.", BODY))
     doc.build(s, onFirstPage=_footer, onLaterPages=_footer)
     return buf.getvalue()
+
+
+def _stars(n: int) -> str:
+    return f'<font color="#D97706">{"&#9733;" * n}</font><font color="#CBD5E1">{"&#9733;" * (5 - n)}</font>'
+
+
+def feedback_pdf(items: list[dict], subtitle: str) -> bytes:
+    """Anonymous feedback report: per session rating summary, distribution and comments."""
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=18 * mm,
+                            title=f"{BRAND} Session Feedback")
+    rated = [i for i in items if i["count"]]
+    total = sum(i["count"] for i in items)
+    overall = round(sum(i["avg_rating"] * i["count"] for i in rated) / total, 2) if total else None
+    s = [
+        Paragraph(f"{BRAND} - Session Feedback", H1),
+        Paragraph(subtitle, SMALL),
+        Paragraph("Feedback is anonymous. Ratings: 1 (poor) to 5 (excellent).", SMALL),
+        Spacer(1, 6),
+        _table([["Sessions", "Responses", "Overall average", "Comments"],
+                [len(items), total, f"{overall} / 5" if overall else "-", sum(len(i["comments"]) for i in items)]],
+               [45 * mm] * 4, header_bg=ACCENT),
+    ]
+    if not items:
+        s.append(Paragraph("No delivered sessions in this period.", BODY))
+    for it in items:
+        s += [Spacer(1, 8), Paragraph(it["title"], H2),
+              Paragraph(f"{_fmt(it['date'])} &middot; {it['start']}-{it['end']} &middot; {it['room']} &middot; "
+                        f"Presenter(s): {', '.join(it['presenters'])}", SMALL), Spacer(1, 4)]
+        if not it["count"]:
+            s.append(Paragraph("No feedback recorded.", BODY))
+            continue
+        dist = it["distribution"]
+        bar_w = 70 * mm
+        mx = max(dist) or 1
+        summary = Table([[Paragraph(f'<font size="20"><b>{it["avg_rating"]}</b></font><font color="#64748B"> / 5</font>', BODY)],
+                         [Paragraph(f"{it['count']} response{'s' if it['count'] != 1 else ''}", SMALL)]], colWidths=[40 * mm])
+        bars = Drawing(bar_w, 5 * 12)
+        for idx, n in enumerate(range(5, 0, -1)):
+            y = (4 - idx) * 12 + 2
+            bars.add(Rect(0, y, bar_w, 7, fillColor=colors.HexColor("#F1F5F9"), strokeColor=None))
+            if dist[n - 1]:
+                bars.add(Rect(0, y, bar_w * dist[n - 1] / mx, 7, fillColor=colors.HexColor("#D97706"), strokeColor=None))
+        tiny = TableStyle([("FONTSIZE", (0, 0), (-1, -1), 8), ("TEXTCOLOR", (0, 0), (-1, -1), MUTED),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)])
+        labels = Table([[f"{n}"] for n in range(5, 0, -1)], rowHeights=[12] * 5, colWidths=[8 * mm], style=tiny)
+        counts = Table([[str(dist[n - 1])] for n in range(5, 0, -1)], rowHeights=[12] * 5, colWidths=[12 * mm], style=tiny)
+        block = Table([[summary, labels, bars, counts]], colWidths=[45 * mm, 9 * mm, bar_w + 2 * mm, 14 * mm])
+        block.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("BOX", (0, 0), (-1, -1), 0.4, LINE),
+                                   ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#F8FAFC")),
+                                   ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+        s += [block, Spacer(1, 6)]
+        if it["comments"]:
+            s.append(_table([["Rating", "Comment"]] + [
+                [Paragraph(_stars(c["rating"]), BODY), Paragraph(_esc(c["comment"]), BODY)] for c in it["comments"]],
+                [28 * mm, 152 * mm]))
+        else:
+            s.append(Paragraph("No written comments.", SMALL))
+    doc.build(s, onFirstPage=_footer, onLaterPages=_footer)
+    return buf.getvalue()
+
+
+def _esc(t: str) -> str:
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
 
 
 def certificate_pdf(c: dict, issued: str) -> bytes:

@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Download, Loader2 } from "lucide-react";
+import { AlertTriangle, CalendarPlus, Download, Loader2, MessageSquareText } from "lucide-react";
 import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiDownload, apiGet, errorMessage } from "@/lib/api";
 import { useHome } from "@/lib/queries";
-import type { ReportSummary } from "@/lib/types";
-import { fmt } from "@/lib/format";
+import type { Gap, ReportSummary } from "@/lib/types";
+import { fmt, slug } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GroupBadge, SectionLabel } from "@/components/common/GroupBadge";
@@ -21,6 +23,10 @@ export default function ReportsPage() {
   const start = range?.start ?? `${year}-01-01`;
   const end = range?.end ?? `${year}-12-31`;
   const [downloading, setDownloading] = useState(false);
+  const [fbBusy, setFbBusy] = useState(false);
+  const [gap, setGap] = useState<Gap | null>(null);
+  const [gapDate, setGapDate] = useState("");
+  const navigate = useNavigate();
 
   const report = useQuery({
     queryKey: ["reports", start, end],
@@ -37,6 +43,17 @@ export default function ReportsPage() {
       toast.error(errorMessage(e, "Download failed"));
     } finally {
       setDownloading(false);
+    }
+  }
+
+  async function downloadFeedback() {
+    setFbBusy(true);
+    try {
+      await apiDownload(`/reports/feedback/pdf?start=${start}&end=${end}`, `nelson-ed-feedback-${start}-to-${end}.pdf`);
+    } catch (e) {
+      toast.error(errorMessage(e, "Download failed"));
+    } finally {
+      setFbBusy(false);
     }
   }
 
@@ -66,6 +83,9 @@ export default function ReportsPage() {
           </div>
           <Button onClick={download} disabled={downloading || !r} className="h-11 bg-[#0F172A] px-4 hover:bg-slate-800" data-testid="report-download-pdf-button">
             {downloading ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} Download PDF
+          </Button>
+          <Button onClick={downloadFeedback} disabled={fbBusy} variant="outline" className="h-11 px-4" data-testid="report-download-feedback-pdf-button">
+            {fbBusy ? <Loader2 className="size-4 animate-spin" /> : <MessageSquareText className="size-4" />} Feedback PDF
           </Button>
         </div>
       </div>
@@ -207,13 +227,22 @@ export default function ReportsPage() {
               {r?.gaps.map((g) => (
                 <li key={g.area} className="flex items-start gap-2.5 rounded-lg px-2 py-2 hover:bg-slate-50" data-testid="report-gap-item">
                   <AlertTriangle className={g.last_date ? "mt-0.5 size-4 shrink-0 text-amber-600" : "mt-0.5 size-4 shrink-0 text-rose-600"} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-slate-800">{g.area}</p>
                     <p className="text-[11px] text-slate-500">
                       {g.kind === "domain" ? "ACEM domain" : "Medical Expertise"} ·{" "}
                       {g.last_date ? `last ${fmt(g.last_date, "d MMM yyyy")} (${g.days_since} days)` : "never covered"}
                     </p>
                   </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 shrink-0 text-xs"
+                    onClick={() => { setGap(g); setGapDate(home.data?.today ?? ""); }}
+                    data-testid={`report-gap-book-button-${slug(g.area)}`}
+                  >
+                    <CalendarPlus className="size-3.5" /> Book
+                  </Button>
                 </li>
               ))}
               {r && r.gaps.length === 0 && <li className="text-sm text-emerald-700">All areas covered recently.</li>}
@@ -222,6 +251,34 @@ export default function ReportsPage() {
           </Card>
         </div>
       </div>
+
+      <Dialog open={!!gap} onOpenChange={(o: boolean) => !o && setGap(null)}>
+        <DialogContent className="sm:max-w-md" data-testid="gap-book-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-xl">Book a session on this area</DialogTitle>
+            <DialogDescription>
+              <span className="font-semibold text-slate-800">{gap?.area}</span>
+              {gap?.kind === "subdomain" ? " (Medical Expertise)" : " (ACEM domain)"}. Pick a date and the booking form
+              opens with the curriculum already filled in.
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <Label htmlFor="gap-date" className="mb-1.5 block">Date</Label>
+            <Input id="gap-date" type="date" value={gapDate} min={home.data?.today} onChange={(e) => setGapDate(e.target.value)} className="h-11" data-testid="gap-book-date-input" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setGap(null)} data-testid="gap-book-cancel-button">Cancel</Button>
+            <Button
+              disabled={!gapDate || !gap}
+              className="bg-[#0284C7] hover:bg-[#0369A1]"
+              data-testid="gap-book-continue-button"
+              onClick={() => gap && navigate(`/roster/${gapDate}?${new URLSearchParams({ area: gap.area, kind: gap.kind })}`)}
+            >
+              Continue to booking
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

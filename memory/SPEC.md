@@ -15,7 +15,8 @@ Timezone: `APP_TZ=Pacific/Auckland` — "now"/"today"/"session has passed" are c
   role/group changes, deleting rooms. Keeps ≥1 admin; admin cannot remove self.
 
 ## Data (Mongo)
-- users {id, user_id (Clerk id | null until sign-up), email, name, group, role, env, created_at}
+- users {id, user_id (Clerk id | null until sign-up), email, name, group, role, env, reminders (default true), created_at}
+- reminders_sent {date, user_id, status, at} unique(date,user_id); cron_runs {_id: run id}
 - rooms {id, name} (seeded by `python seed.py`)
 - sessions {id, date YYYY-MM-DD, start/end HH:MM (24h), room, title, presenters [{id,name}],
   domains [ACEM 2022 domains], me_subdomains [Medical Expertise subdomains], paeds bool, created_by}
@@ -32,6 +33,25 @@ Timezone: `APP_TZ=Pacific/Auckland` — "now"/"today"/"session has passed" are c
   professional group (presenting counts as attending), domain coverage pie, ME breakdown, paeds %, gaps
   (domains + clinical-management areas with no session in 90 days)
 - GET /certificate|certificate/pdf?year — CME certificate (presented/attended counts + hours, session log)
+- GET /reports/feedback/pdf?start&end — anonymous feedback PDF for every delivered session in range
+  (admin: all sessions; others: only sessions they presented). Per session: avg, 1-5 distribution, comments.
+- Reminders: platform cron `.emergent/crons.yml` (daily 08:00 Pacific/Auckland) → POST /cron/reminders
+  (Bearer WEBHOOK_CRON_SECRET, idempotent on X-Webhook-Id via cron_runs). Emails every signed-up user with
+  reminders≠false the roster for the day 7 days ahead (presenter's own session highlighted); per (date,user)
+  status in reminders_sent (pending/sent/failed; failed retried). Emergent-managed email (lib/email.py).
+  PATCH /me/preferences {reminders} (Home toggle); POST /reminders/test (admin preview to self).
+- Teaching-gap booking: Reports gap item → "Book" → pick date → /roster/:date?domain=..&me=.. opens the
+  booking form prefilled with that domain / Medical Expertise area.
+- GET /reports/feedback/pdf?start&end — anonymous feedback PDF for all delivered sessions in range
+  (admin: every session; others: only sessions they presented). Per session: avg, 1–5 distribution, comments.
+- Teaching-gap booking: Reports gap item "Book" → pick date → /roster/:date?domain=..&me=.. opens the
+  booking form prefilled with the gap's domain / ME subdomain.
+- Reminders: platform cron `.emergent/crons.yml` daily 08:00 Pacific/Auckland → POST /cron/reminders
+  (Bearer WEBHOOK_CRON_SECRET, idempotent by X-Webhook-Id in `cron_runs`) emails every signed-up member
+  with reminders on about the teaching day 7 days ahead (skips days with no sessions). Per-user dedupe in
+  `reminders_sent {date,user_id,status pending|sent|failed}`. PATCH /me/preferences {reminders} (Home toggle).
+  POST /reminders/test (admin) emails the admin a preview of the next teaching day. Email = Emergent-managed
+  Resend proxy (`lib/email.py`, guardrail-checked HTML).
 
 ## Frontend routes
 /sign-in, /sign-up, / (home), /roster (month grid, Mon-start), /roster/:date (day booking),

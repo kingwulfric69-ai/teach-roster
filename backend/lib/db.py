@@ -33,6 +33,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("date", ASCENDING), ("start", ASCENDING)], name="date_start"),
     ],
+    "reminders_sent": [IndexModel([("date", ASCENDING), ("user_id", ASCENDING)], name="date_user", unique=True)],
     "attendance": [
         IndexModel([("session_id", ASCENDING), ("user_id", ASCENDING)], name="session_user", unique=True),
         IndexModel([("user_id", ASCENDING)], name="user_id"),
