@@ -193,9 +193,9 @@ function ReminderToggle({ on }: { on: boolean }) {
         disabled={m.isPending}
         onClick={() => m.mutate({ reminders: !on })}
         data-testid="home-reminder-toggle"
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? "bg-[#0284C7]" : "bg-slate-300"}`}
+        className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-200 disabled:cursor-wait disabled:opacity-70 ${on ? "bg-[#0284C7]" : "bg-slate-300"}`}
       >
-        <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-6" : "translate-x-1"}`} />
+        <span className={`pointer-events-none absolute left-1 top-1 block size-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-5" : "translate-x-0"}`} />
       </button>
     </section>
   );

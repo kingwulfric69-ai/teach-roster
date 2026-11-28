@@ -220,7 +220,10 @@ function AddUserDialog({ open, roles, onClose }: { open: boolean; roles: string[
 function RemindersPanel() {
   const test = useMutation({
     mutationFn: () => apiPost<ReminderTestOut>("/reminders/test"),
-    onSuccess: (r) => toast.success(`Preview for ${fmt(r.date, "EEE d MMM")} (${r.sessions} sessions) sent to ${r.sent_to}`),
+    onSuccess: (r) =>
+      toast.success(`Preview for ${fmt(r.date, "EEE d MMM")} (${r.sessions} sessions) sent to ${r.sent_to}`, {
+        description: "It can take a few minutes. Check Junk if it isn't in your inbox.",
+      }),
     onError: (e) => toast.error(errorMessage(e, "Could not send preview")),
   });
   return (

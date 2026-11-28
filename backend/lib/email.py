@@ -112,7 +112,9 @@ async def send_email(*, to: str, subject: str, html: str) -> str | None:
                 json=payload,
             )
         resp.raise_for_status()
-        return resp.json().get("id")
+        msg_id = resp.json().get("id")
+        logger.info(f"Email accepted for delivery: id={msg_id} to_domain={to.rsplit('@', 1)[-1]}")
+        return msg_id
     except httpx.HTTPStatusError as e:
         try:
             body = e.response.json()

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 import requests
 from fastapi import Depends, HTTPException
+from pymongo import ReturnDocument
 from starlette.concurrency import run_in_threadpool
 
 from clerk_auth import require_user
@@ -65,18 +66,22 @@ async def current_member(user: dict = Depends(require_user)) -> dict:
             await db.users.update_one({"id": member["id"]}, {"$set": update})
             member = {**member, **update}
         elif is_admin:
-            member = {
-                "id": str(uuid.uuid4()),
-                "user_id": uid,
-                "email": next(e for e in emails if e in admin_emails()),
-                "name": name,
-                "group": "SMO",
-                "role": "admin",
-                "env": ENV,
-                "created_at": datetime.now(timezone.utc),
-            }
-            await db.users.insert_one(dict(member))
-            member.pop("_id", None)
+            # Atomic upsert keyed on the Clerk id: parallel first requests can't create two profiles.
+            member = await db.users.find_one_and_update(
+                {"user_id": uid},
+                {"$setOnInsert": {
+                    "id": str(uuid.uuid4()),
+                    "email": next(e for e in emails if e in admin_emails()),
+                    "name": name,
+                    "group": "SMO",
+                    "role": "admin",
+                    "env": ENV,
+                    "created_at": datetime.now(timezone.utc),
+                }},
+                upsert=True,
+                return_document=ReturnDocument.AFTER,
+                projection={"_id": 0},
+            )
         else:
             raise HTTPException(status_code=403, detail="not_registered")
     if member.get("env") != ENV:

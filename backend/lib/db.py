@@ -21,7 +21,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     "status_checks": [IndexModel([("timestamp", DESCENDING)], name="timestamp_desc")],
     "users": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("user_id", ASCENDING)], name="user_id"),
+        IndexModel([("user_id", ASCENDING)], name="user_id_unique", unique=True,
+                   partialFilterExpression={"user_id": {"$type": "string"}}),
         IndexModel([("email", ASCENDING)], name="email"),
         IndexModel([("env", ASCENDING), ("name", ASCENDING)], name="env_name"),
     ],
